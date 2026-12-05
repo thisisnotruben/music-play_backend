@@ -1,5 +1,6 @@
 package rarlog.me.backend.controller;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.springframework.http.MediaType;
@@ -20,10 +21,16 @@ import rarlog.me.backend.dto.backendResponse.ArtistDto;
 import rarlog.me.backend.dto.backendResponse.TrackDto;
 import rarlog.me.backend.service.ExploreService;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.CacheControl;
+
 @RestController
 @RequestMapping("/api/v1/explore")
 @RequiredArgsConstructor
 public class ExploreController {
+
+    @Value("${controller.cacheDays}")
+    private int cacheDays;
 
     private final ExploreService exploreService;
 
@@ -31,20 +38,26 @@ public class ExploreController {
     @ApiResponse(responseCode = "200", description = "Ok", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = ArtistDto.class))))
     @GetMapping("/artists")
     public ResponseEntity<List<ArtistDto>> getArtists() {
-        return ResponseEntity.ok(exploreService.getArtists());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(cacheDays)))
+                .body(exploreService.getArtists());
     }
 
     @Operation(summary = "Get all albums from artist")
     @ApiResponse(responseCode = "200", description = "Ok", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = AlbumDto.class))))
     @GetMapping("/albums")
-    public List<AlbumDto> getAlbums(@RequestParam("artistId") int artistId) {
-        return exploreService.getAlbums(artistId);
+    public ResponseEntity<List<AlbumDto>> getAlbums(@RequestParam("artistId") int artistId) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(cacheDays)))
+                .body(exploreService.getAlbums(artistId));
     }
 
     @Operation(summary = "Get all tracks from album")
     @ApiResponse(responseCode = "200", description = "Ok", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = TrackDto.class))))
     @GetMapping("/tracks")
-    public List<TrackDto> getTracks(@RequestParam("albumId") int albumId) {
-        return exploreService.getTracks(albumId);
+    public ResponseEntity<List<TrackDto>> getTracks(@RequestParam("albumId") int albumId) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(cacheDays)))
+                .body(exploreService.getTracks(albumId));
     }
 }

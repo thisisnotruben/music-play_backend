@@ -84,7 +84,7 @@ public class PlaylistService {
             playlistRepository.save(playlist);
         }
 
-        return file.isPresent() || isLocalImage
+        return file.isPresent() && !isLocalImage
                 ? new PlaylistDto(playlist, imageData)
                 : new PlaylistDto(playlist);
     }
@@ -126,7 +126,7 @@ public class PlaylistService {
         }
 
         playlistRepository.save(playlist);
-        return file.isPresent() || isLocalImage
+        return file.isPresent() && !isLocalImage
                 ? new PlaylistDto(playlist, imageData)
                 : new PlaylistDto(playlist);
     }

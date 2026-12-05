@@ -70,7 +70,7 @@ public class SearchService {
         solrQuery.add("useParams", "");
 
         if (optFilters.isPresent()) {
-            final List<String> validFilters = List.of(SearchDto.TYPE_ALBUM, SearchDto.TYPE_TRACK);
+            final List<String> validFilters = List.of(SearchDto.TYPE_ARTIST, SearchDto.TYPE_ALBUM, SearchDto.TYPE_TRACK);
             final List<String> filters = optFilters.get().stream()
                     .map(s -> s.trim().toUpperCase())
                     .filter(validFilters::contains)

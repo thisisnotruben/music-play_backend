@@ -44,3 +44,5 @@ services:
     accessKey: ${STORAGE_ACCESS_KEY}
     secretKey: ${STORAGE_SECRET_KEY}
     imageBucket: ${STORAGE_IMAGE_BUCKET}
+controller:
+  cacheDays: 2
