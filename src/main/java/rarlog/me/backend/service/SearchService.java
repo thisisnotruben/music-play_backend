@@ -74,11 +74,10 @@ public class SearchService {
             final List<String> filters = optFilters.get().stream()
                     .map(s -> s.trim().toUpperCase())
                     .filter(validFilters::contains)
-                    .map("type:"::concat)
                     .toList();
 
             if (filters.size() < validFilters.size()) {
-                filters.forEach(solrQuery::addFilterQuery);
+                solrQuery.add(CommonParams.FQ, String.format("type:(%s)", String.join(" OR ", filters)));
             }
         }
 
