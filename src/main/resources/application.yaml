@@ -1,0 +1,46 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_PATH}
+    driverClassName: org.h2.Driver
+    username: ${DB_USER}
+    password: ${DB_PASS}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    database-platform: org.hibernate.dialect.H2Dialect
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH_ISSUER_URI}
+          jwk-set-uri: ${AUTH_JWK_SET_URI}
+          jws-algorithms: ${AUTH_JWS_ALGORITHMS}
+          audiences: ${AUTH_AUDIENCES}
+services:
+  jamendo:
+    base-path: ${JAMENDO_API_BASE_PATH}
+    key: ${JAMENDO_API_KEY}
+    limit: ${JAMENDO_LIMIT}
+    seeded: ${JAMENDO_SEEDED}
+  search:
+    host: ${SEARCH_HOST}
+    collection: ${SEARCH_COLLECTION}
+  storage:
+    host: ${STORAGE_HOST}
+    regionName: ${STORAGE_REGION_NAME}
+    accessKey: ${STORAGE_ACCESS_KEY}
+    secretKey: ${STORAGE_SECRET_KEY}
+    imageBucket: ${STORAGE_IMAGE_BUCKET}
