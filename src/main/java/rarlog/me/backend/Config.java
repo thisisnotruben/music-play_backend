@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -147,6 +148,7 @@ public class Config {
                     .retrieve().body(JArtistsDto.class);
 
             assert jArtistsDto != null;
+            AtomicInteger counter = new AtomicInteger(1);
             jArtistsDto.getResults().forEach(jArtistDto -> {
                 Artist artist = artistRepository.save(new Artist(jArtistDto));
 
@@ -179,9 +181,10 @@ public class Config {
 
                 try {
                     // To avoid 429 Too Many Requests.
-                    TimeUnit.SECONDS.sleep(1);
+                    TimeUnit.SECONDS.sleep(2);
                 } catch (InterruptedException _) {
                 }
+                log.info(String.format("Fetched %d/%d", counter.getAndIncrement(), jamendoLimit));
             });
             log.info("Fetching from Jamendo finished");
 
