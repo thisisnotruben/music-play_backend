@@ -15,7 +15,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import rarlog.me.backend.dto.backendResponse.AlbumDto;
+import rarlog.me.backend.dto.backendResponse.ArtistDto;
 import rarlog.me.backend.dto.backendResponse.SearchResultDto;
+import rarlog.me.backend.dto.backendResponse.TrackDto;
 import rarlog.me.backend.service.SearchService;
 
 @RestController
@@ -26,7 +29,7 @@ public class SearchController {
     private final SearchService searchService;
 
     @Operation(summary = "Search for artist/album/track name with filters")
-    @ApiResponse(responseCode = "200", description = "Ok", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = SearchResultDto.class))))
+    @ApiResponse(responseCode = "200", description = "Ok", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(anyOf = {ArtistDto.class, AlbumDto.class, TrackDto.class}))))
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<SearchResultDto> getSearch(
             @RequestParam("query") String queryValue,
