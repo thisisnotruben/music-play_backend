@@ -71,7 +71,10 @@ public class Config {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:8082", "https://music-play-backend-demo.rarlog.me")
+                        .allowedOrigins(
+                                "http://localhost:8082",
+                                "https://music-play-frontend-demo.rarlog.me",
+                                "https://music-play-backend-demo.rarlog.me")
                         .allowedMethods("GET", "POST", "PUT", "DELETE")
                         .allowedHeaders("*")
                         .allowCredentials(true);
