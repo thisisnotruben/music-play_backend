@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -175,6 +176,12 @@ public class Config {
                     trackRepository.saveAll(jTracksDto.getResults()
                             .stream().map(jTrackDto -> new Track(jTrackDto, album)).toList());
                 });
+
+                try {
+                    // To avoid 429 Too Many Requests.
+                    TimeUnit.SECONDS.sleep(1);
+                } catch (InterruptedException _) {
+                }
             });
             log.info("Fetching from Jamendo finished");
 
