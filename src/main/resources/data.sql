@@ -1,0 +1,1 @@
+INSERT INTO APP_USER (id, email, first_name, last_name, user_id) values (0, 'user@mail.com', 'John', 'Doe', 'c4772c5d-f103-4ed8-9ee0-ca5074dfd2cc');

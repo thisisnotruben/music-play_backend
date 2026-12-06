@@ -15,6 +15,9 @@ spring:
       ddl-auto: update
     show-sql: false
     database-platform: org.hibernate.dialect.H2Dialect
+  sql:
+    init:
+      mode: always
   h2:
     console:
       enabled: true
@@ -41,8 +44,8 @@ services:
   storage:
     host: ${STORAGE_HOST}
     regionName: ${STORAGE_REGION_NAME}
-    accessKey: ${STORAGE_ACCESS_KEY}
-    secretKey: ${STORAGE_SECRET_KEY}
-    imageBucket: ${STORAGE_IMAGE_BUCKET}
+    accessKey: ${GARAGE_DEFAULT_ACCESS_KEY}
+    secretKey: ${GARAGE_DEFAULT_SECRET_KEY}
+    imageBucket: ${GARAGE_DEFAULT_BUCKET}
 controller:
   cacheDays: 2
