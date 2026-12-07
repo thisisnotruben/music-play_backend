@@ -1,6 +1,0 @@
-[submodule "backend"]
-	path = backend
-	url = https://git.rarlog.me/root/music-play_backend
-[submodule "frontend"]
-	path = frontend
-	url = https://git.rarlog.me/root/music-play_frontend
