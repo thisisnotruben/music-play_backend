@@ -68,12 +68,15 @@ public class Config {
     }
 
     @Bean
-    public WebMvcConfigurer corsConfigurer(@Value("${cors}") List<String> allowedOrigins) {
+    public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins(allowedOrigins.toArray(String[]::new))
+                        .allowedOrigins("http://localhost:8082",
+                                "http://localhost:8083",
+                                "https://music-play-frontend-demo.rarlog.me",
+                                "https://music-play-backend-demo.rarlog.me")
                         .allowedMethods("GET", "POST", "PUT", "DELETE")
                         .allowedHeaders("*")
                         .allowCredentials(true);

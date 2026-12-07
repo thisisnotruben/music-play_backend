@@ -50,8 +50,3 @@ services:
     imageBucket: ${GARAGE_DEFAULT_BUCKET}
 controller:
   cacheDays: 2
-cors:
-  - http://localhost:8082
-  - http://localhost:8083
-  - https://music-play-frontend-demo.rarlog.me
-  - https://music-play-backend-demo.rarlog.me
