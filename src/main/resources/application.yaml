@@ -41,6 +41,7 @@ services:
   search:
     host: ${SEARCH_HOST}
     collection: ${SEARCH_COLLECTION}
+    seeded: ${SEARCH_SEEDED}
   storage:
     host: ${STORAGE_HOST}
     regionName: ${STORAGE_REGION_NAME}

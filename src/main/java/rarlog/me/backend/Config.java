@@ -122,74 +122,76 @@ public class Config {
 
     @Bean
     public CommandLineRunner init(
-            @Value("${services.jamendo.seeded}") boolean seeded,
+            @Value("${services.jamendo.seeded}") boolean jamendoSeeded,
             @Value("${services.jamendo.base-path}") String jamendoHost,
             @Value("${services.jamendo.key}") String jamendoApiKey,
             @Value("${services.jamendo.limit}") int jamendoLimit,
+            @Value("${services.search.seeded}") boolean searchSeeded,
             SearchService searchService) {
 
         return (args) -> {
-            if (seeded) {
-                return; // I don't want to waste api call limits
+            if (!jamendoSeeded) {
+
+                log.info("Fetching from Jamendo");
+                // https://developer.jamendo.com/v3.0/docs#introduction-genericform
+                RestClient jamendoClient = RestClient.builder().baseUrl(jamendoHost).build();
+
+                // https://developer.jamendo.com/v3.0/artists
+                JArtistsDto jArtistsDto = jamendoClient.get()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/artists")
+                                .queryParam("client_id", jamendoApiKey)
+                                .queryParam("limit", jamendoLimit)
+                                .queryParam("hasimage", true) // this doesn't do anything~
+                                .build())
+                        .retrieve().body(JArtistsDto.class);
+
+                assert jArtistsDto != null;
+                AtomicInteger counter = new AtomicInteger(1);
+                jArtistsDto.getResults().forEach(jArtistDto -> {
+                    Artist artist = artistRepository.save(new Artist(jArtistDto));
+
+                    // https://developer.jamendo.com/v3.0/albums
+                    JAlbumsDto jAlbumsDto = jamendoClient.get()
+                            .uri(uriBuilder -> uriBuilder
+                                    .path("/albums")
+                                    .queryParam("client_id", jamendoApiKey)
+                                    .queryParam("artist_id", jArtistDto.getId())
+                                    .build())
+                            .retrieve().body(JAlbumsDto.class);
+
+                    assert jAlbumsDto != null;
+                    jAlbumsDto.getResults().forEach(jAlbumDto -> {
+                        Album album = albumRepository.save(new Album(jAlbumDto, artist));
+
+                        // https://developer.jamendo.com/v3.0/tracks
+                        JTracksDto jTracksDto = jamendoClient.get()
+                                .uri(uriBuilder -> uriBuilder
+                                        .path("/tracks")
+                                        .queryParam("client_id", jamendoApiKey)
+                                        .queryParam("album_id", jAlbumDto.getId())
+                                        .build())
+                                .retrieve().body(JTracksDto.class);
+
+                        assert jTracksDto != null;
+                        trackRepository.saveAll(jTracksDto.getResults()
+                                .stream().map(jTrackDto -> new Track(jTrackDto, album)).toList());
+                    });
+
+                    try {
+                        // To avoid 429 Too Many Requests.
+                        TimeUnit.SECONDS.sleep(2);
+                    } catch (InterruptedException _) {
+                    }
+                    log.info(String.format("Fetched %d/%d", counter.getAndIncrement(), jamendoLimit));
+                });
+                log.info("Fetching from Jamendo finished");
             }
 
-            log.info("Fetching from Jamendo");
-            // https://developer.jamendo.com/v3.0/docs#introduction-genericform
-            RestClient jamendoClient = RestClient.builder().baseUrl(jamendoHost).build();
-
-            // https://developer.jamendo.com/v3.0/artists
-            JArtistsDto jArtistsDto = jamendoClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/artists")
-                            .queryParam("client_id", jamendoApiKey)
-                            .queryParam("limit", jamendoLimit)
-                            .queryParam("hasimage", true) // this doesn't do anything~
-                            .build())
-                    .retrieve().body(JArtistsDto.class);
-
-            assert jArtistsDto != null;
-            AtomicInteger counter = new AtomicInteger(1);
-            jArtistsDto.getResults().forEach(jArtistDto -> {
-                Artist artist = artistRepository.save(new Artist(jArtistDto));
-
-                // https://developer.jamendo.com/v3.0/albums
-                JAlbumsDto jAlbumsDto = jamendoClient.get()
-                        .uri(uriBuilder -> uriBuilder
-                                .path("/albums")
-                                .queryParam("client_id", jamendoApiKey)
-                                .queryParam("artist_id", jArtistDto.getId())
-                                .build())
-                        .retrieve().body(JAlbumsDto.class);
-
-                assert jAlbumsDto != null;
-                jAlbumsDto.getResults().forEach(jAlbumDto -> {
-                    Album album = albumRepository.save(new Album(jAlbumDto, artist));
-
-                    // https://developer.jamendo.com/v3.0/tracks
-                    JTracksDto jTracksDto = jamendoClient.get()
-                            .uri(uriBuilder -> uriBuilder
-                                    .path("/tracks")
-                                    .queryParam("client_id", jamendoApiKey)
-                                    .queryParam("album_id", jAlbumDto.getId())
-                                    .build())
-                            .retrieve().body(JTracksDto.class);
-
-                    assert jTracksDto != null;
-                    trackRepository.saveAll(jTracksDto.getResults()
-                            .stream().map(jTrackDto -> new Track(jTrackDto, album)).toList());
-                });
-
-                try {
-                    // To avoid 429 Too Many Requests.
-                    TimeUnit.SECONDS.sleep(2);
-                } catch (InterruptedException _) {
-                }
-                log.info(String.format("Fetched %d/%d", counter.getAndIncrement(), jamendoLimit));
-            });
-            log.info("Fetching from Jamendo finished");
-
-            log.info("Indexing Solr");
-            searchService.indexDatabase();
+            if (!searchSeeded) {
+                log.info("Indexing Solr");
+                searchService.indexDatabase();
+            }
         };
     }
 }
